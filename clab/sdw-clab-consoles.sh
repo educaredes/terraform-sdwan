@@ -80,8 +80,8 @@ if [ "$2" ]; then
     containername=$2
     container_console $cmd $containername
 else
-
     for j in ${!container_names[*]}; do 
         container_console $cmd ${container_names[$j]}
     done
+     echo ""
 fi

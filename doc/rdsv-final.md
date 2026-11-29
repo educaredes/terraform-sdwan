@@ -1,12 +1,12 @@
 > **RDSV/SDNV**
 >
-> Curso 2025-26
+> Curso 2026-27
 > 
 <!-- omit from toc -->
 Reto RDSV/SDNV - Recomendaciones sobre el trabajo final
 =================================================================
 
-> Última actualización: 04 de diciembre de 2025 (16:13)
+> Última actualización: 30 de noviembre de 2026 (..:..)
 <!-- omit from toc -->
 - [1. Preparación de la máquina virtual y arranque de escenario de red](#1-preparación-de-la-máquina-virtual-y-arranque-de-escenario-de-red)
   - [1.1 Configuración inicial del entorno](#11-configuración-inicial-del-entorno)
@@ -63,20 +63,20 @@ cd terraform-sdwan
 A continuación, ejecute:
 ```shell
 chmod +x bin/*
-bin/final-get-sdwlab-k8s
+bin/get-sdwlab-k8s
 ```
 
-El comando `bin/final-get-sdwlab-k8s`:
+El comando `bin/bin/get-sdwlab-k8s`:
 - instala la ova que contiene la máquina virtual,
 - añade el directorio compartido en la máquina virtual, en `/home/upm/shared`.
 El objetivo es que esa carpeta compartida sea accesible tanto en el PC anfitrión
-como en la máquina virtual [_VNXLAB2025-yang-v1_](VNXLAB2025-yang-v1.ova). 
+como en la máquina virtual [_VNXLAB2026-yang-v1_](https://idefix.dit.upm.es/download/vnx/vnx-vm/VNXLAB2026-yang-v1.ova). 
 
 Arranque la máquina virtual, abra un terminal, y compruebe que puede acceder a la carpeta `rdsv-final` o `sdnv-final` dentro de `~/shared` en la que ha descargado el repositorio de la  práctica.
 
 ### 1.1.1.alt Instalación y arranque de la máquina virtual en equipo propio
 
-Si utiliza su propio PC personal, tras descargar e importar la ova distribuida para la máquina virtual [_VNXLAB2025-yang-v1_](VNXLAB2025-yang-v1.ova), utilice la
+Si utiliza su propio PC personal, tras descargar e importar la ova distribuida para la máquina virtual [_VNXLAB2026-yang-v1_](https://idefix.dit.upm.es/download/vnx/vnx-vm/VNXLAB2026-yang-v1.ova), utilice la
 opción de configuración de _Carpetas Compartidas_ para compartir una carpeta de
 su equipo con la máquina virtual permanentemente, con punto de montaje
 `/home/upm/shared`. Asegúrese además de configurar al menos 8192 MB de memoria y 4 CPUs.
@@ -100,7 +100,7 @@ Compruebe que en la carpeta enlazada en su equipo puede ver el nuevo contenido p
 Ejecute los comandos:
 ```shell
 cd ~/shared/rdsv-final/terraform-sdwan/bin
-./final-prepare-k8slab   # installs MicroK8s and Terraform, and creates the K8s namespace and network resources
+./prepare-k8slab   # installs MicroK8s and Terraform, and creates the K8s namespace and network resources
 ```
 
 > Si el sistema solicita autenticación, utilice `upm`/`xxxx` como usuario y contraseña.
@@ -227,13 +227,15 @@ Se configurará un stack de telemetría similar al utilizado en la sección [*"3
 ![Stack de telemetría](img/telemetry-stack-final.png "stack de telemetría")
 *Figura 2. Stack de telemetría del trabajo final de RDSV/SDNV*
 
-En la carpeta `docker` dispone del fichero [docker-compose.yaml](../docker/docker-compose.yaml) utilizado en la práctica 1.4 que define y configura los diferentes servicios dependientes para poder desplegar el sistema de telemetría como microservicios basados en contenedores Docker, incluidos el cliente de gNMIc, Prometheus y Apache Kafka. En esa misma carpeta `docker` dispone también de un esqueleto de archivo de configuración [gnmic-subscription.yaml](../docker/gnmic-subscription.yaml) del cliente gNMIc para configurar las operaciones de subscripción necesarias con gNMI (el mismo que el proporcionado en la práctica 1.4). Deberá configurar este archivo de configuración para que permita crear operaciones de subscripción para los dos routers isp1 e isp2. Para ello, la definición de la comunicación con los routers mediante gNMI deberá ser independiente por router. Sin embargo, la definición de las operaciones de subscripción y de las salidas de las notificaciones resultantes para que sean enviadas a Prometheus o Kafka pueden ser globales o independientes por router, a libre criterio.
+En la carpeta `docker` dispone del fichero [docker-compose.yaml](../docker/docker-compose.yaml) utilizado en la práctica 1.4 que define y configura los diferentes servicios dependientes para poder desplegar el sistema de telemetría como microservicios basados en contenedores Docker, incluidos el cliente de gNMIc, Prometheus y Apache Kafka. En esa misma carpeta `docker` dispone también de un esqueleto de archivo de configuración [gnmic-subscription.yaml](../docker/gnmic-subscription.yaml) del cliente gNMIc para configurar las operaciones de subscripción necesarias con gNMI (el mismo que el proporcionado en la práctica 1.4). Deberá configurar este archivo de configuración para que permita crear operaciones de subscripción para los dos routers isp1 e isp2. Para ello, la definición de la comunicación con los routers mediante gNMI deberá ser independiente por router. Sin embargo, la definición de las operaciones de subscripción y de las salidas de las notificaciones resultantes para que sean enviadas a Prometheus o Kafka pueden ser globales o independientes por router.
 
 >**Nota 7:** Por problemas de permisos con el fichero de configuración del servicio Prometheus (disponible en [`docker/prometheus/prometheus.yaml`](../docker/prometheus/prometheus.yaml)), no se puede desplegar correctamente el sistema de telemetría desde el directorio compartido `~/shared` de la máquina virtual. Como solución, se recomienda mover todo el contenido de la carpeta `docker` fuera de `~/shared` (por ejemplo, a `/home/upm`) y trabajar desde allí. Además, hay que cambiar los permisos del subdirectorio `docker/prometheus` y del fichero `prometheus.yaml` que contiene para que otros usuarios distintos al propietario tenga permisos de lectura y ejecución (valdría con el uso del comando `chmod +rx` para cambiar los permisos de `docker/prometheus` y de `docker/prometheus/prometheus.yaml`).
 
 En el examen oral se pedirá que, a partir de las estadísticas de tráfico monitorizadas por gNMI y almacenadas en Prometheus, se representen mediante gráficas de Prometheus la evolución temporal de tasa de paquetes o bytes por segundo a la entrada o salida de las interfaces de red de los routers isp1 e isp2. Según la documentación de Prometheus, entre las funciones que dispone su API de consultas dispone de una función [*rate()*](https://prometheus.io/docs/prometheus/latest/querying/functions/#rate) que permite calcular la tasa de incremento promedio por segundo de una métrica proporcionada en Prometheus según la evolución temporal de los datos.
 
-Opcionalmente, se puede configurar y desplegar como un microservicio Docker una plataforma alternativa para la representación de los datos en tiempo real como puede ser Grafana, ideal para visualizar y analizar datos de monitorización a lo largo del tiempo (para más detalles sobre esta parte opcional consulte la [sección 6.2](#62-grafana-como-servicio-de-visualización-de-datos-de-telemetría)). En el examen oral también se podrá pedir el análisis de los datos de monitorización recogidos en Kafka, producto de los dos tipos de subscripciones diferentes configuradas.
+En el examen oral también se podrá pedir el análisis de los datos de monitorización recogidos en Kafka, producto de los dos tipos de subscripciones diferentes configuradas.
+
+Opcionalmente, se puede configurar y desplegar como un microservicio Docker una plataforma alternativa para la representación de los datos en tiempo real como puede ser Grafana, ideal para visualizar y analizar datos de monitorización a lo largo del tiempo (para más detalles sobre esta parte opcional consulte la [sección 6.2](#62-grafana-como-servicio-de-visualización-de-datos-de-telemetría)). 
 
 # 4. Configuración de nuevo servicio de red *sdedge* con Terraform
 
