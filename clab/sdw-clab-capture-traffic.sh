@@ -23,11 +23,38 @@ Usage:
 if [ ! "$2" ] ; then
     echo "$USAGE"
     exit 1
+else
+    if [[ ! " ${container_names[@]} " =~ " $1 " ]]; then
+        echo ""
+        echo "ERROR: unknown container '$1'"
+        echo "$USAGE"
+        exit 1
+    else
+        for containername in "${container_names[@]}"; do
+
+	    if [[ "$containername" == clab-sdedge-nfv-internet-isp* && "$containername" == "$1" ]]; then
+
+	        if [[ ! " ${container_ifaces_isp[*]} " =~ " $2 " ]]; then
+		    echo "ERROR: interface '$2' is not valid for router '$containername'"
+		    exit 1
+		fi
+
+	    elif [[ "$containername" == clab-sdedge-nfv-internet-s1 && "$containername" == "$1" ]]; then
+
+		if [[ ! " ${container_ifaces_s1[*]} " =~ " $2 " ]]; then
+		    echo "ERROR: interface '$2' is not valid for host '$containername'"
+		    exit 1
+		fi
+
+	    fi
+
+        done
+    fi
 fi
 
 if docker ps -a --format '{{.Names}}' | grep -q "^${docker_name}$"; then
     echo "Capturing traffic from '{$docker_iface}' interface in '${docker_name}' docker container..."
-    sudo ip netns exec $docker_name tcpdump -U -nni $docker_iface -w - | wireshark -k -i -
+    sudo ip netns exec $docker_name tcpdump -U -nni $docker_iface -w - | wireshark -k -i - &
 else
     echo "-- WARNING: container '${docker_name}' not started"
 fi
