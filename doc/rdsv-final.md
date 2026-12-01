@@ -250,8 +250,8 @@ Opcionalmente, se puede configurar y desplegar como un microservicio Docker una 
 
 Con esta infraestructura del servicio de red *sdedge*, tendrá que configurar la gestión de la calidad de servicio mediante la API REST de Ryu. Para ello, deberá seguir lo indicado en el documento *"Requisitos QoS del reto final"* disponible en el Moodle de la asignatura, donde se recogen en una tabla los requisitos de QoS definidos para cada grupo.
 
-![Servicio sdedge](img/sdwan-final.png "servicio sdedge")
-*Figura 4. Servicio sdedge del trabajo final de RDSV/SDNV*
+![Servicio sdedge](img/sdwan-reto.drawio.png "servicio sdedge")
+*Figura 4. Servicio sdedge del reto final de RDSV/SDNV*
 
 *MORE DETAILS COMING SOON!*
 
