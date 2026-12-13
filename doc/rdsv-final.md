@@ -6,7 +6,7 @@
 Reto RDSV/SDNV - Recomendaciones sobre el trabajo final
 =================================================================
 
-> Última actualización: 30 de noviembre de 2026 (20:11)
+> Última actualización: 13 de diciembre de 2026 (18:33)
 <!-- omit from toc -->
 - [1. Preparación de la máquina virtual y arranque de escenario de red](#1-preparación-de-la-máquina-virtual-y-arranque-de-escenario-de-red)
   - [1.1 Configuración inicial del entorno](#11-configuración-inicial-del-entorno)
@@ -19,8 +19,8 @@ Reto RDSV/SDNV - Recomendaciones sobre el trabajo final
   - [2.2 Repositorio público de imágenes Docker](#22-repositorio-público-de-imágenes-docker)
 - [3. Configuración de stack de telemetría](#3-configuración-de-stack-de-telemetría)
 - [4. Configuración de nuevo servicio de red *sdedge* con Terraform](#4-configuración-de-nuevo-servicio-de-red-sdedge-con-terraform)
-- [5. Modificación de imágenes de contenedores](#5-modificación-de-imágenes-de-contenedores)
-  - [5.1 Modificación de imágenes de contenedores Docker](#51-modificación-de-imágenes-de-contenedores-docker)
+- [5.Creación y modificación de imágenes de contenedores](#5creación-y-modificación-de-imágenes-de-contenedores)
+  - [5.1 Creación y modificación de imágenes de contenedores Docker](#51-creación-y-modificación-de-imágenes-de-contenedores-docker)
   - [5.2 Modificación de la imagen de los contenedores de los escenarios VNX](#52-modificación-de-la-imagen-de-los-contenedores-de-los-escenarios-vnx)
 - [6. Partes opcionales](#6-partes-opcionales)
   - [6.1 Repositorio privado de imágenes Docker](#61-repositorio-privado-de-imágenes-docker)
@@ -246,20 +246,24 @@ Opcionalmente, se puede configurar y desplegar como un microservicio Docker una 
 
 # 4. Configuración de nuevo servicio de red *sdedge* con Terraform
 
-<!--Deberá de modificar la configuración del servicio de red *sdedge* para que los switches brwan de las KNFs  (`access`, `wan` y `cpe`) sean controlados por OpenFlow. Para ello, además tendrá que incluir una nueva KNF `ctrl` que haga de controlador SDN de tipo Ryu. Al igual que en la práctica 3.2, la configuración de las KNFs se hará con Terraform. Para las KNFs `access`, `wan` y `cpe`, se recomienda analizar con detenimiento sus plantillas de configuración de Terraform en el directorio `tf` del repositorio para determinar la configuración realizada antes de modificar su configuración. Para la KNF `ctrl`, parta de la plantilla de Terraform utilizada en alguna de las otras KNFs y realice la configuración necesaria para arrancar el controlador Ryu que controle los conmutadores brwan de las otras tres KNFs. La arquitectura del nuevo servicio *sdedge* está representada en la Figura 3.-->
+Deberá de modificar la configuración del servicio de red *sdedge* para que los switches brint de las KNFs  `access` y o `cpe` sean controlados por OpenFlow con el controlador Ryu arrancado localmente en el propio contenedor. 
+
+Por otro lado, deberá modificar la configuración de la KNF  `wan` para que arranque el switch BMv2 configurable mediante gRPC (simple_switch_grpc). Se recomienda en una primera fase conectar BMv2 únicamente a las interfaces `axswan`(hacia `KNF:access`) y `net1` (hacia el switch emulando el enlace MetroEthernet), de forma que todo el tráfico inter-sedes se lleve por la red MetroEthernet. En una segunda fase ya se puede modificar el arranque para que se conecte también a la interfaz `cpewan` y configurar desde el controlador la redirección de tráfico por los distintos caminos, de la misma forma que en la práctica 3.2. 
+
+ La configuración de las KNFs se hará con Terraform. Para las KNFs `access`, `wan` y `cpe`, se recomienda analizar con detenimiento sus plantillas de configuración de Terraform en el directorio `tf` del repositorio de la práctica 3.2 para determinar la configuración realizada antes de modificar su configuración. La arquitectura del nuevo servicio *sdedge* está representada en la Figura 4.
 
 Con esta infraestructura del servicio de red *sdedge*, tendrá que configurar la gestión de la calidad de servicio mediante la API REST de Ryu. Para ello, deberá seguir lo indicado en el documento *"Requisitos QoS del reto final"* disponible en el Moodle de la asignatura, donde se recogen en una tabla los requisitos de QoS definidos para cada grupo.
 
 ![Servicio sdedge](img/sdwan-reto.drawio.png "servicio sdedge")
 *Figura 4. Servicio sdedge del reto final de RDSV/SDNV*
 
-*MORE DETAILS COMING SOON!*
+# 5.Creación y modificación de imágenes de contenedores
 
-# 5. Modificación de imágenes de contenedores
+## 5.1 Creación y modificación de imágenes de contenedores Docker
 
-## 5.1 Modificación de imágenes de contenedores Docker
+Modifique el fichero Dockerfile de la imagen Docker de las KNF `access` y/o `cpe` para que incluya los paquetes o ficheros de configuración que vaya a necesitar. En concreto, deberá incluir el fichero `qos_simple_switch_13.py` que se utiliza en la [práctica 1.2](https://github.com/educaredes/vnx-qos-ryu/blob/main/doc/es/rdsv-lab-qos.md) de QoS con Ryu. 
 
-<!--Modifique el fichero Dockerfile de la imagen Docker de la KNF `ctrl` para que incluya los paquetes o ficheros de configuración que vaya a necesitar. En concreto, deberá incluir el fichero `qos_simple_switch_13.py` que se utiliza en la [práctica 1.2](https://github.com/educaredes/vnx-qos-ryu/blob/main/doc/es/rdsv-lab-qos.md) de QoS con Ryu. Si lo requiere, tal como se ha comentado en la [sección 2.2](#22-repositorio-público-de-imágenes-docker), puede crear nuevas versiones de imágenes Docker para el resto de KNFs para que por defecto incluyan nuevo software o configuración.-->
+Cree la nueva imagen Docker para la KNF `wan`. Se recomienda tomar como imagen base la imagen "p4lang/behavioral-model", que ya incluye todo el entorno de P4 necesario, en concreto, el switch BMv2 "simple_switch_grpc" que será el que deba arrancar, a través de Terraform, en el contenedor.
 
 ## 5.2 Modificación de la imagen de los contenedores de los escenarios VNX
 
@@ -302,7 +306,7 @@ Se plantea la posibilidad de configurar Grafana como servicio de visualización 
 
 ## 6.3 Switches de sedes remotas controlados por OpenFlow
 
-<!--Para esta parte opcional se propone sustituir el switch brgX de cada sede remota por un conmutador controlado por OpenFlow desde el controlador Ryu disponible en la KNF `ctrl`. Además, se propone incluir la gestión de la calidad de servicio desde Ryu, controlando cada bcgX, para limitar el ancho de banda de subida desde cada sede remota.-->
+Para esta parte opcional se propone sustituir el switch brgX de cada sede remota por un conmutador controlado por OpenFlow desde el controlador Ryu disponible en la KNF `ctrl`. Además, se propone incluir la gestión de la calidad de servicio desde Ryu, controlando cada bcgX, para limitar el ancho de banda de subida desde cada sede remota.
 
 ## 6.4 IPv6 en red de acceso
 
