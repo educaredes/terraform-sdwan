@@ -246,7 +246,7 @@ Opcionalmente, se puede configurar y desplegar como un microservicio Docker una 
 
 # 4. Configuración de nuevo servicio de red *sdedge* con Terraform
 
-Deberá de modificar la configuración del servicio de red *sdedge* para que los switches brint de las KNFs  `access` y o `cpe` sean controlados por OpenFlow con el controlador Ryu arrancado localmente en el propio contenedor. 
+Deberá de modificar la configuración del servicio de red *sdedge* para que los switches brint de las KNFs  `access` y/o `cpe` sean controlados por OpenFlow con el controlador Ryu arrancado localmente en el propio contenedor. 
 
 Por otro lado, deberá modificar la configuración de la KNF  `wan` para que arranque el switch BMv2 configurable mediante gRPC (simple_switch_grpc). Se recomienda en una primera fase conectar BMv2 únicamente a las interfaces `axswan`(hacia `KNF:access`) y `net1` (hacia el switch emulando el enlace MetroEthernet), de forma que todo el tráfico inter-sedes se lleve por la red MetroEthernet. En una segunda fase ya se puede modificar el arranque para que se conecte también a la interfaz `cpewan` y configurar desde el controlador la redirección de tráfico por los distintos caminos, de la misma forma que en la práctica 3.2. 
 
